@@ -339,7 +339,7 @@ export default function Home() {
           <div className="mb-4 bg-white sm:mb-5">
 
             <h2 className="mb-2 border-b border-[#d5dfed] pb-2 font-bold text-[#3b5998]">
-              What's on your mind?
+              What&apos;s on your mind?
             </h2>
 
             {/* Text input */}
@@ -499,7 +499,7 @@ export default function Home() {
                     </p>
                   )}
 
-                  {/* Post photo - 235px width */}
+                  {/* Post photo - 235px */}
                   {post.photo_url && (
                     <div className="mt-2 flex justify-start">
                       <div className="w-[235px] max-w-full overflow-hidden">
