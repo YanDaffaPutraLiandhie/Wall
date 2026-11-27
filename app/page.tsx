@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -39,7 +40,7 @@ export default function Home() {
     return () => URL.revokeObjectURL(url);
   }, [photo]);
 
-  // Fetch posts & realtime
+  // Fetch posts and realtime
   useEffect(() => {
     const fetchPosts = async () => {
       const { data, error } = await supabase
@@ -93,7 +94,9 @@ export default function Home() {
   }, []);
 
   // Select photo
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const selectedFile = e.target.files?.[0];
 
     // Reset input so the same photo can be selected again
@@ -137,7 +140,11 @@ export default function Home() {
 
       // Upload photo if selected
       if (photo) {
-        const safeName = photo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const safeName = photo.name.replace(
+          /[^a-zA-Z0-9._-]/g,
+          "_",
+        );
+
         const filePath = `${Date.now()}-${safeName}`;
 
         const { error: uploadError } = await supabase.storage
@@ -164,13 +171,13 @@ export default function Home() {
       // Insert post into database
       const { data, error: insertError } = await supabase
         .from("posts")
-      .insert({
-        author_name: AUTHOR,
-        body: trimmed,
-        photo_url: photoUrl,
-      })
-      .select()
-      .single();
+        .insert({
+          author_name: AUTHOR,
+          body: trimmed,
+          photo_url: photoUrl,
+        })
+        .select()
+        .single();
 
       if (insertError) {
         throw new Error(insertError.message);
@@ -211,11 +218,17 @@ export default function Home() {
 
   // Time formatting
   const formatTime = (date: string) => {
-    const diff = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
+    const diff = Math.floor(
+      (Date.now() - new Date(date).getTime()) / 1000,
+    );
 
     if (diff < 60) return "Just now";
-    if (diff < 3600) return `${Math.floor(diff / 60)} minutes ago`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)} hours ago`;
+    if (diff < 3600) {
+      return `${Math.floor(diff / 60)} minutes ago`;
+    }
+    if (diff < 86400) {
+      return `${Math.floor(diff / 3600)} hours ago`;
+    }
 
     return new Date(date).toLocaleDateString("en-US", {
       month: "short",
@@ -226,13 +239,14 @@ export default function Home() {
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#e7ebf0] text-[#1c1e21]">
-      {/* ================= HEADER ================= */}
+      {/* HEADER */}
       <header className="sticky top-0 z-20 bg-[#3b5998] px-3 py-2.5 text-white shadow-sm sm:px-5 sm:py-3">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               facebook
             </h1>
+
             <span className="hidden text-xs text-blue-100 sm:block">
               The Facebook Wall
             </span>
@@ -244,9 +258,9 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ================= MAIN LAYOUT ================= */}
+      {/* MAIN LAYOUT */}
       <div className="mx-auto flex w-full max-w-6xl flex-col md:flex-row">
-        {/* ================= PROFILE SIDEBAR ================= */}
+        {/* PROFILE SIDEBAR */}
         <aside className="w-full border-b border-[#d3dbe7] bg-[#f7f8fa] p-3 sm:p-5 md:min-h-screen md:w-[270px] md:border-b-0 md:border-r">
           <div className="flex flex-row items-center gap-3 sm:gap-4 md:flex-col md:items-stretch md:gap-4">
             {/* Profile photo */}
@@ -274,7 +288,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Profile information (desktop only) */}
+          {/* Profile information - desktop */}
           <div className="mt-4 hidden border border-[#d3dbe7] bg-white p-4 md:block">
             <h3 className="mb-3 border-b border-gray-200 pb-2 font-bold text-[#3b5998]">
               Information
@@ -287,9 +301,11 @@ export default function Home() {
             <p className="text-sm">Indonesia</p>
           </div>
 
-          {/* Sidebar links (desktop only) */}
+          {/* Navigation - desktop */}
           <div className="mt-4 hidden border border-[#d3dbe7] bg-white p-3 md:block">
-            <h3 className="mb-2 font-bold text-[#3b5998]">Navigation</h3>
+            <h3 className="mb-2 font-bold text-[#3b5998]">
+              Navigation
+            </h3>
 
             <div className="flex flex-col gap-2 text-sm text-[#3b5998]">
               <a href="#" className="hover:underline">
@@ -308,9 +324,9 @@ export default function Home() {
           </div>
         </aside>
 
-        {/* ================= WALL CONTENT ================= */}
+        {/* WALL CONTENT */}
         <section className="min-w-0 flex-1 bg-white p-3 sm:p-5 md:p-7">
-          {/* ================= COMPOSER ================= */}
+          {/* COMPOSER */}
           <div className="mb-5 border border-[#c8d4e5] bg-[#f5f7fa] p-3 shadow-sm sm:mb-7 sm:p-4">
             <h2 className="mb-3 border-b border-[#d5dfed] pb-2 font-bold text-[#3b5998]">
               What's on your mind?
@@ -319,7 +335,9 @@ export default function Home() {
             {/* Text input */}
             <textarea
               value={message}
-              onChange={(e) => setMessage(e.target.value.slice(0, MAX_LENGTH))}
+              onChange={(e) =>
+                setMessage(e.target.value.slice(0, MAX_LENGTH))
+              }
               placeholder="Write something to share..."
               maxLength={MAX_LENGTH}
               rows={3}
@@ -328,7 +346,9 @@ export default function Home() {
 
             {/* Character counter */}
             <div className="mt-1 flex justify-between text-xs text-gray-500">
-              <span>{MAX_LENGTH - message.length} characters remaining</span>
+              <span>
+                {MAX_LENGTH - message.length} characters remaining
+              </span>
 
               <span
                 className={
@@ -341,7 +361,7 @@ export default function Home() {
               </span>
             </div>
 
-            {/* ================= PHOTO PREVIEW ================= */}
+            {/* PHOTO PREVIEW */}
             {previewUrl && (
               <div className="relative mt-3 inline-block max-w-full border border-gray-200 bg-white p-2">
                 <img
@@ -361,14 +381,14 @@ export default function Home() {
               </div>
             )}
 
-            {/* ================= ERROR MESSAGE ================= */}
+            {/* ERROR MESSAGE */}
             {error && (
               <p className="mt-3 break-words border border-red-200 bg-red-50 p-2 text-sm text-red-600">
                 {error}
               </p>
             )}
 
-            {/* ================= ACTION BUTTONS ================= */}
+            {/* ACTION BUTTONS */}
             <div className="mt-3 flex flex-col gap-3 border-t border-[#d5dfed] pt-3 sm:flex-row sm:items-center sm:justify-between">
               {/* Add photo */}
               <label
@@ -399,13 +419,13 @@ export default function Home() {
             </div>
           </div>
 
-          {/* ================= FEED ================= */}
+          {/* FEED */}
           <div>
             <h2 className="mb-3 border-b border-[#d5dfed] pb-2 font-bold text-[#3b5998]">
               Recent Posts
             </h2>
 
-            {/* Loading state */}
+            {/* Loading */}
             {loading ? (
               <div className="space-y-4 py-4">
                 {[1, 2].map((item) => (
@@ -430,7 +450,7 @@ export default function Home() {
                 </p>
               </div>
             ) : (
-              /* Post list */
+              /* Posts */
               posts.map((post) => (
                 <article
                   key={post.id}
@@ -464,15 +484,17 @@ export default function Home() {
                     </p>
                   )}
 
-                  {/* Post photo */}
+                  {/* Post photo - FIXED SIZE */}
                   {post.photo_url && (
-                    <div className="mt-2 overflow-hidden border border-gray-200 bg-gray-50">
-                      <img
-                        src={post.photo_url}
-                        alt="Post photo"
-                        className="h-auto max-h-[450px] w-full object-contain sm:max-h-[600px]"
-                        loading="lazy"
-                      />
+                    <div className="mt-2 flex justify-start">
+                      <div className="max-w-full overflow-hidden border border-gray-200 bg-gray-50">
+                        <img
+                          src={post.photo_url}
+                          alt="Post photo"
+                          className="h-auto max-h-[350px] w-auto max-w-full object-contain"
+                          loading="lazy"
+                        />
+                      </div>
                     </div>
                   )}
 
@@ -499,7 +521,7 @@ export default function Home() {
         </section>
       </div>
 
-      {/* ================= FOOTER ================= */}
+      {/* FOOTER */}
       <footer className="border-t border-[#d3dbe7] bg-[#f7f8fa] px-4 py-5 text-center text-xs text-gray-400">
         The Facebook Wall · 2008 Style
       </footer>
