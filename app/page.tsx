@@ -14,7 +14,7 @@ type Post = {
 
 const AUTHOR = "Yan Daffa Putra Liandhie";
 const MAX_LENGTH = 280;
-const MAX_PHOTO_SIZE = 5 * 1024 * 1024; // 5 MB
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 
 export default function Home() {
   const [message, setMessage] = useState("");
@@ -23,11 +23,10 @@ export default function Home() {
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState("");
 
-  // Photo states
   const [photo, setPhoto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  // Generate photo preview
+  // Photo preview
   useEffect(() => {
     if (!photo) {
       setPreviewUrl(null);
@@ -40,7 +39,7 @@ export default function Home() {
     return () => URL.revokeObjectURL(url);
   }, [photo]);
 
-  // Fetch posts and realtime
+  // Fetch posts and realtime updates
   useEffect(() => {
     const fetchPosts = async () => {
       const { data, error } = await supabase
@@ -99,7 +98,6 @@ export default function Home() {
   ) => {
     const selectedFile = e.target.files?.[0];
 
-    // Reset input so the same photo can be selected again
     e.target.value = "";
 
     if (!selectedFile) return;
@@ -119,7 +117,7 @@ export default function Home() {
     setPhoto(selectedFile);
   };
 
-  // Remove selected photo
+  // Remove photo
   const handleRemovePhoto = () => {
     setPhoto(null);
   };
@@ -138,7 +136,7 @@ export default function Home() {
     try {
       let photoUrl: string | null = null;
 
-      // Upload photo if selected
+      // Upload photo
       if (photo) {
         const safeName = photo.name.replace(
           /[^a-zA-Z0-9._-]/g,
@@ -168,7 +166,7 @@ export default function Home() {
         photoUrl = publicData.publicUrl;
       }
 
-      // Insert post into database
+      // Insert post
       const { data, error: insertError } = await supabase
         .from("posts")
         .insert({
@@ -199,7 +197,7 @@ export default function Home() {
     } catch (err) {
       console.error("Share error:", err);
 
-      // Cleanup uploaded photo if post creation failed
+      // Remove uploaded photo if post fails
       if (uploadedPath) {
         await supabase.storage
           .from("wall-photos")
@@ -223,9 +221,11 @@ export default function Home() {
     );
 
     if (diff < 60) return "Just now";
+
     if (diff < 3600) {
       return `${Math.floor(diff / 60)} minutes ago`;
     }
+
     if (diff < 86400) {
       return `${Math.floor(diff / 3600)} hours ago`;
     }
@@ -288,7 +288,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Profile information - desktop */}
+          {/* Profile information */}
           <div className="mt-4 hidden border border-[#d3dbe7] bg-white p-4 md:block">
             <h3 className="mb-3 border-b border-gray-200 pb-2 font-bold text-[#3b5998]">
               Information
@@ -301,7 +301,7 @@ export default function Home() {
             <p className="text-sm">Indonesia</p>
           </div>
 
-          {/* Navigation - desktop */}
+          {/* Navigation */}
           <div className="mt-4 hidden border border-[#d3dbe7] bg-white p-3 md:block">
             <h3 className="mb-2 font-bold text-[#3b5998]">
               Navigation
@@ -329,7 +329,7 @@ export default function Home() {
           {/* COMPOSER */}
           <div className="mb-5 border border-[#c8d4e5] bg-[#f5f7fa] p-3 shadow-sm sm:mb-7 sm:p-4">
             <h2 className="mb-3 border-b border-[#d5dfed] pb-2 font-bold text-[#3b5998]">
-              What's on your mind?
+              What&apos;s on your mind?
             </h2>
 
             {/* Text input */}
@@ -484,7 +484,7 @@ export default function Home() {
                     </p>
                   )}
 
-                  {/* Post photo - FIXED SIZE */}
+                  {/* POST PHOTO - SMALLER DESKTOP SIZE */}
                   {post.photo_url && (
                     <div className="mt-2 flex justify-start">
                       <div className="max-w-full overflow-hidden border border-gray-200 bg-gray-50">
