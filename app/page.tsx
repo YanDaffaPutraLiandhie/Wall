@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,7 +13,7 @@ type Post = {
 
 const AUTHOR = "Yan Daffa Putra Liandhie";
 const MAX_LENGTH = 280;
-const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export default function Home() {
   const [message, setMessage] = useState("");
@@ -23,10 +22,11 @@ export default function Home() {
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState("");
 
+  // Photo states
   const [photo, setPhoto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  // Photo preview
+  // Generate photo preview
   useEffect(() => {
     if (!photo) {
       setPreviewUrl(null);
@@ -39,7 +39,7 @@ export default function Home() {
     return () => URL.revokeObjectURL(url);
   }, [photo]);
 
-  // Fetch posts and realtime updates
+  // Fetch posts and realtime
   useEffect(() => {
     const fetchPosts = async () => {
       const { data, error } = await supabase
@@ -98,6 +98,7 @@ export default function Home() {
   ) => {
     const selectedFile = e.target.files?.[0];
 
+    // Reset input so the same photo can be selected again
     e.target.value = "";
 
     if (!selectedFile) return;
@@ -117,7 +118,7 @@ export default function Home() {
     setPhoto(selectedFile);
   };
 
-  // Remove photo
+  // Remove selected photo
   const handleRemovePhoto = () => {
     setPhoto(null);
   };
@@ -136,7 +137,7 @@ export default function Home() {
     try {
       let photoUrl: string | null = null;
 
-      // Upload photo
+      // Upload photo if selected
       if (photo) {
         const safeName = photo.name.replace(
           /[^a-zA-Z0-9._-]/g,
@@ -166,7 +167,7 @@ export default function Home() {
         photoUrl = publicData.publicUrl;
       }
 
-      // Insert post
+      // Insert post into database
       const { data, error: insertError } = await supabase
         .from("posts")
         .insert({
@@ -197,7 +198,7 @@ export default function Home() {
     } catch (err) {
       console.error("Share error:", err);
 
-      // Remove uploaded photo if post fails
+      // Cleanup uploaded photo if post creation failed
       if (uploadedPath) {
         await supabase.storage
           .from("wall-photos")
@@ -239,9 +240,10 @@ export default function Home() {
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#e7ebf0] text-[#1c1e21]">
+
       {/* HEADER */}
       <header className="sticky top-0 z-20 bg-[#3b5998] px-3 py-2.5 text-white shadow-sm sm:px-5 sm:py-3">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
+        <div className="mx-auto flex max-w-none items-center justify-between">
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               facebook
@@ -259,10 +261,13 @@ export default function Home() {
       </header>
 
       {/* MAIN LAYOUT */}
-      <div className="mx-auto flex w-full max-w-6xl flex-col md:flex-row">
+      <div className="mx-auto flex w-full max-w-none flex-col md:flex-row">
+
         {/* PROFILE SIDEBAR */}
-        <aside className="w-full border-b border-[#d3dbe7] bg-[#f7f8fa] p-3 sm:p-5 md:min-h-screen md:w-[270px] md:border-b-0 md:border-r">
+        <aside className="w-full border-b border-[#d3dbe7] bg-[#f7f8fa] p-3 sm:p-5 md:min-h-screen md:w-[165px] md:border-b-0 md:border-r">
+
           <div className="flex flex-row items-center gap-3 sm:gap-4 md:flex-col md:items-stretch md:gap-4">
+
             {/* Profile photo */}
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded border border-gray-200 bg-gray-200 sm:h-24 sm:w-24 md:h-60 md:w-full">
               <img
@@ -288,7 +293,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Profile information */}
+          {/* Profile information - desktop */}
           <div className="mt-4 hidden border border-[#d3dbe7] bg-white p-4 md:block">
             <h3 className="mb-3 border-b border-gray-200 pb-2 font-bold text-[#3b5998]">
               Information
@@ -301,7 +306,7 @@ export default function Home() {
             <p className="text-sm">Indonesia</p>
           </div>
 
-          {/* Navigation */}
+          {/* Navigation - desktop */}
           <div className="mt-4 hidden border border-[#d3dbe7] bg-white p-3 md:block">
             <h3 className="mb-2 font-bold text-[#3b5998]">
               Navigation
@@ -311,12 +316,15 @@ export default function Home() {
               <a href="#" className="hover:underline">
                 My Profile
               </a>
+
               <a href="#" className="hover:underline">
                 My Friends
               </a>
+
               <a href="#" className="hover:underline">
                 My Photos
               </a>
+
               <a href="#" className="hover:underline">
                 My Wall
               </a>
@@ -325,11 +333,13 @@ export default function Home() {
         </aside>
 
         {/* WALL CONTENT */}
-        <section className="min-w-0 flex-1 bg-white p-3 sm:p-5 md:p-7">
+        <section className="min-w-0 flex-1 bg-white p-3 sm:p-4 md:p-4">
+
           {/* COMPOSER */}
-          <div className="mb-5 border border-[#c8d4e5] bg-[#f5f7fa] p-3 shadow-sm sm:mb-7 sm:p-4">
-            <h2 className="mb-3 border-b border-[#d5dfed] pb-2 font-bold text-[#3b5998]">
-              What&apos;s on your mind?
+          <div className="mb-4 bg-white sm:mb-5">
+
+            <h2 className="mb-2 border-b border-[#d5dfed] pb-2 font-bold text-[#3b5998]">
+              What's on your mind?
             </h2>
 
             {/* Text input */}
@@ -390,6 +400,7 @@ export default function Home() {
 
             {/* ACTION BUTTONS */}
             <div className="mt-3 flex flex-col gap-3 border-t border-[#d5dfed] pt-3 sm:flex-row sm:items-center sm:justify-between">
+
               {/* Add photo */}
               <label
                 className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 border border-[#c8d4e5] bg-white px-3 py-2.5 text-sm text-[#3b5998] transition hover:bg-[#eaf1fb] ${
@@ -421,6 +432,7 @@ export default function Home() {
 
           {/* FEED */}
           <div>
+
             <h2 className="mb-3 border-b border-[#d5dfed] pb-2 font-bold text-[#3b5998]">
               Recent Posts
             </h2>
@@ -438,6 +450,7 @@ export default function Home() {
                     <div className="mt-2 h-3 w-3/4 rounded bg-gray-100" />
                   </div>
                 ))}
+
                 <p className="text-center text-sm text-gray-400">
                   Loading posts...
                 </p>
@@ -454,11 +467,13 @@ export default function Home() {
               posts.map((post) => (
                 <article
                   key={post.id}
-                  className="border-b border-[#dbe2eb] py-4 transition-colors hover:bg-[#fcfdff] sm:py-5"
+                  className="border-b border-[#dbe2eb] py-3 transition-colors hover:bg-[#fcfdff] sm:py-3"
                 >
+
                   {/* Post header */}
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
+
                       <div className="h-9 w-9 shrink-0 overflow-hidden border border-gray-200 bg-gray-100">
                         <img
                           src="/profile.jpg"
@@ -484,36 +499,20 @@ export default function Home() {
                     </p>
                   )}
 
-                  {/* POST PHOTO - SMALLER DESKTOP SIZE */}
+                  {/* Post photo - 235px width */}
                   {post.photo_url && (
                     <div className="mt-2 flex justify-start">
-                      <div className="max-w-full overflow-hidden border border-gray-200 bg-gray-50">
+                      <div className="w-[235px] max-w-full overflow-hidden">
                         <img
                           src={post.photo_url}
                           alt="Post photo"
-                          className="h-auto max-h-[350px] w-auto max-w-full object-contain"
+                          className="block h-auto w-full object-contain"
                           loading="lazy"
                         />
                       </div>
                     </div>
                   )}
 
-                  {/* Post actions */}
-                  <div className="mt-3 flex gap-4 text-xs text-[#3b5998]">
-                    <button
-                      type="button"
-                      className="transition hover:underline active:opacity-60"
-                    >
-                      Like
-                    </button>
-
-                    <button
-                      type="button"
-                      className="transition hover:underline active:opacity-60"
-                    >
-                      Comment
-                    </button>
-                  </div>
                 </article>
               ))
             )}
