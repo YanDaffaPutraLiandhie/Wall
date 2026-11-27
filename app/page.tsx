@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 
 type Post = {
@@ -73,7 +74,11 @@ export default function Home() {
           const newPost = payload.new as Post;
 
           setPosts((current) => {
-            if (current.some((post) => post.id === newPost.id)) {
+            if (
+              current.some(
+                (post) => post.id === newPost.id
+              )
+            ) {
               return current;
             }
 
@@ -93,6 +98,7 @@ export default function Home() {
     e: ChangeEvent<HTMLInputElement>
   ) => {
     const selectedFile = e.target.files?.[0];
+
     e.target.value = "";
 
     if (!selectedFile) return;
@@ -167,7 +173,11 @@ export default function Home() {
 
       if (data) {
         setPosts((current) => {
-          if (current.some((post) => post.id === data.id)) {
+          if (
+            current.some(
+              (post) => post.id === data.id
+            )
+          ) {
             return current;
           }
 
@@ -212,8 +222,6 @@ export default function Home() {
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
             WALL
           </h1>
-
-         
         </div>
       </header>
 
@@ -225,11 +233,14 @@ export default function Home() {
           {/* Mobile profile layout */}
           <div className="flex items-center gap-4 md:flex-col md:items-stretch md:gap-4">
 
-            <div className="h-20 w-20 shrink-0 overflow-hidden rounded border border-gray-200 bg-gray-200 sm:h-24 sm:w-24 md:h-60 md:w-full">
-              <img
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded border border-gray-200 bg-gray-200 sm:h-24 sm:w-24 md:h-60 md:w-full">
+              <Image
                 src="/profile.jpg"
                 alt="Profile"
-                className="h-full w-full object-cover"
+                fill
+                priority
+                sizes="(max-width: 768px) 96px, 230px"
+                className="object-cover"
               />
             </div>
 
@@ -238,7 +249,6 @@ export default function Home() {
                 {AUTHOR}
               </h2>
 
-            
               <p className="mt-2 text-xs text-gray-400 md:hidden">
                 Indonesia
               </p>
@@ -277,7 +287,7 @@ export default function Home() {
           <div className="mb-6 border border-[#c8d4e5] bg-[#f5f7fa] p-3 shadow-sm sm:mb-7 sm:p-4">
 
             <h2 className="mb-3 border-b border-[#d5dfed] pb-2 text-sm font-bold text-[#3b5998] sm:text-base">
-              What's on your mind?
+              What&apos;s on your mind?
             </h2>
 
             {/* Message */}
@@ -313,9 +323,12 @@ export default function Home() {
             {previewUrl && (
               <div className="relative mt-3 inline-block max-w-full border border-gray-200 bg-white p-2">
 
-                <img
+                <Image
                   src={previewUrl}
                   alt="Selected photo preview"
+                  width={800}
+                  height={600}
+                  unoptimized
                   className="h-auto max-h-[260px] max-w-full object-contain sm:max-h-[300px]"
                 />
 
@@ -445,18 +458,19 @@ export default function Home() {
 
                   {/* Post Photo */}
                   {post.photo_url && (
-                    <div className="mt-3 w-full overflow-hidden sm:max-w-[500px]">
-                      <img
+                    <div className="relative mt-3 w-full overflow-hidden sm:max-w-[500px]">
+                      <Image
                         src={post.photo_url}
                         alt="Post photo"
+                        width={1200}
+                        height={1200}
+                        unoptimized
                         className="block h-auto max-h-[500px] w-full object-contain object-left"
                         loading="lazy"
                       />
                     </div>
                   )}
 
-                  {/* Actions */}
-                 
                 </article>
               ))
             )}
